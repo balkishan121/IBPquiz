@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAP C_TS410_2022 Quiz Practice</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f9; display: flex; justify-content: center; padding: 20px; }
+        #quiz-container { background: white; width: 100%; max-width: 700px; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; font-size: 24px; margin-bottom: 10px; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        .progress-container { background: #eee; height: 10px; border-radius: 5px; margin-bottom: 20px; }
+        #progress-bar { background: #3498db; width: 0%; height: 100%; border-radius: 5px; transition: width 0.3s; }
+        .question-text { font-size: 18px; font-weight: 600; color: #34495e; margin-bottom: 20px; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option { padding: 12px 15px; border: 2px solid #dcdde1; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+        .option:hover { background-color: #f1f2f6; border-color: #3498db; }
+        .option.selected { border-color: #3498db; background-color: #ebf5fb; }
+        .option.correct { background-color: #d4edda !important; border-color: #28a745 !important; color: #155724; }
+        .option.wrong { background-color: #f8d7da !important; border-color: #dc3545 !important; color: #721c24; }
+        .controls { margin-top: 30px; display: flex; justify-content: space-between; align-items: center; }
+        button { padding: 10px 25px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 16px; }
+        #submit-btn { background: #3498db; color: white; }
+        #next-btn { background: #2ecc71; color: white; display: none; }
+        #result { margin-top: 20px; padding: 15px; border-radius: 8px; font-weight: bold; display: none; }
+        .score-page { text-align: center; }
+        .score-circle { font-size: 48px; color: #3498db; margin: 20px 0; }
+        .note { font-size: 14px; color: #7f8c8d; font-style: italic; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <h1>SAP S/4HANA Practice Quiz</h1>
+    <div class="progress-container"><div id="progress-bar"></div></div>
+    
+    <div id="quiz-content">
+        <div id="question-info" class="note"></div>
+        <div id="question-text" class="question-text"></div>
+        <div id="options-container" class="options"></div>
+        <div id="result"></div>
+        
+        <div class="controls">
+            <span id="counter">Question 1 of 100</span>
+            <button id="submit-btn" onclick="checkAnswer()">Submit Answer</button>
+            <button id="next-btn" onclick="loadQuestion()">Next Question</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    { q: "Which documents does SAP Transportation Management support when planning transportation with SAP S/4HANA?", o: ["Material documents", "Stock transport orders", "Transfer orders", "Inbound deliveries", "Returns"], a: [1, 3, 4], note: "3 correct answers" },
+    { q: "What is the result of posting a vendor's invoice?", o: ["The material ledger document is generated", "The vendor's account is cleared of open items.", "The purchase order history is updated.", "Vendor payment is posted"], a: [2] },
+    { q: "For which object do you plan activity prices?", o: ["Cost center", "Work center", "WBS element", "Internal order"], a: [0] },
+    { q: "You've been tasked with converting SAP Fiori Tile groups to SAP Fiori Spaces. Which assignment should be made?", o: ["Assign Tiles to Pages", "Assign Spaces to Pages", "Assign Pages to Spaces", "Assign Sections to Spaces"], a: [2] },
+    { q: "What is created when you post a valuated goods receipt for consumable materials?", o: ["Material ledger document", "Vendor invoice document", "Controlling document", "Commitment"], a: [2] },
+    { q: "Which of the following is the basic organizational unit in Management Accounting?", o: ["Cost Center", "Client", "Company Code", "Controlling Area"], a: [3] },
+    { q: "You post an invoice to purchase a company car. What accounts are posted in the journal entry?", o: ["Supplier account", "Asset account", "Material account", "Tax account", "Customer account"], a: [0, 1, 3], note: "3 correct answers" },
+    { q: "Which of the following is a permitted hierarchical structure for Management Accounting in the SAP S/4HANA enterprise structure?", o: ["A controlling area is assigned to a plant.", "A controlling area is assigned to an operating concern.", "An operating concern is assigned to a company code.", "An operating concern is assigned to a controlling area."], a: [3] },
+    { q: "Why might you create an equipment master record?", o: ["To report the usage time of an object at a functional location", "To perform and record maintenance tasks for certain parts of your technical system", "To functionally represent the technical system structures", "To collect and evaluate technical data for an object over a long period"], a: [1, 3], note: "2 correct answers" },
+    { q: "What is the result of document splitting?", o: ["Additional logistical documents are created", "Additional controlling documents are created", "Additional values are created", "Additional financial documents are created"], a: [3] },
+    { q: "What are some of the functions of SAP Extended Warehouse Management?", o: ["Putaway with transfer orders", "Mobile device integration", "Storage-bin-level determination for incoming goods", "Inventory management at storage location level"], a: [1, 2], note: "2 correct answers" },
+    { q: "Which object is created to report on market characteristics, such as customer, product, and region?", o: ["Sales organization", "Profit center", "Profitability segment", "Segment"], a: [2] },
+    { q: "What must you do in a purchase order to purchase a material for a cost center?", o: ["Enter a purchase order item category", "Enter a storage location.", "Enter an activity type in the purchasing document.", "Enter an account assignment category"], a: [3] },
+    { q: "When maintaining the Business Partner information for the Supplier role, which organizational unit should be extended?", o: ["Purchasing Organization", "Company Code", "Plant", "Purchasing Group"], a: [0] },
+    { q: "What type of document is generated for an external network activity?", o: ["Production order", "Sales order", "Reservation", "Purchase requisition"], a: [3] },
+    { q: "What general ledger accounts receive postings when performing the goods receipt?", o: ["Vendor reconciliation account", "Tax Account", "Consumption account", "GR/IR account"], a: [0, 3], note: "2 correct answers" },
+    { q: "In a project, what is the correct term for a group of dependencies, activities, and relationships sequenced in chronological order?", o: ["Work breakdown structure", "Project planning", "Routing", "Network"], a: [3] },
+    { q: "Which of the following applies to Sales and Distribution enterprise structures?", o: ["Division assigned to one sales org only", "Sales org assigned to one company code only", "Sales org assigned to many company codes", "Dist. channel assigned to many sales orgs", "Division assigned to more than one sales org"], a: [1, 3, 4], note: "3 correct answers" },
+    { q: "What activities can an employee complete using employee self-service?", o: ["Enroll in a training course", "Perform compensation planning", "Enter work times", "Recruit employees", "Update banking information"], a: [0, 2, 4], note: "3 correct answers" },
+    { q: "What are some of the characteristics of the SAP Fiori UX design?", o: ["Function-based applications", "Role-based applications", "Adaptive to devices", "Multiple access entry points"], a: [1, 2], note: "2 correct answers" },
+    { q: "What are the integration points between a fixed asset and a cost center?", o: ["Asset creation", "Asset acquisition", "Asset book value", "Depreciation run"], a: [0, 3], note: "2 correct answers" },
+    { q: "What can a successful MRP run create?", o: ["Dependent requirements", "Purchase orders", "Reservations", "Planned independent requirements"], a: [0] },
+    { q: "How can you post internal labor costs to a network activity?", o: ["By activity allocation", "By distribution", "By confirmation", "By service entry sheet"], a: [0, 2], note: "2 correct answers" },
+    { q: "What action assigns actual costs to a project?", o: ["Material availability check", "Saving a purchase order", "Material withdrawal from stock", "Releasing a project budget"], a: [2] },
+    { q: "You purchase raw materials with a purchase order against a cost center. During which process step are FI documents posted?", o: ["Save purchase order", "Approval of purchase requisition", "Inbound delivery to warehouse", "Post valuated goods receipt"], a: [3] },
+    { q: "Which SAP Suite line-of-business solution can be used to enhance the procurement of external services?", o: ["SAP Ariba", "SAP Concur Travel and Expense", "SAP SuccessFactors", "SAP Fieldglass"], a: [3] },
+    { q: "What does a work center control?", o: ["Availability of capacity", "Calculation of costs of work performed", "Release of production orders", "Valuation of bill of material components"], a: [0, 1], note: "2 correct answers" },
+    { q: "What are the benefits of using a business partner in SAP S/4HANA?", o: ["Vendors managed separately from customers", "Redundant data is reduced", "Data architecture is harmonized", "General data is unique to each assigned role"], a: [1, 2], note: "2 correct answers" },
+    { q: "In a warehouse, what represents the physical location where the goods are stored?", o: ["Plant", "Storage Bin", "Storage Type", "Storage Location"], a: [1] },
+    { q: "You have created an equipment master record. What other master data record can be created automatically?", o: ["Functional location", "Material", "Asset", "Maintenance BOM"], a: [2] },
+    { q: "Which action updates the costing-based profitability analysis?", o: ["Post goods issue", "Save the billing document", "Post the customer's payment", "Create the outbound delivery"], a: [1] },
+    { q: "Which of the following are advantages of the SAP Business Technology Platform?", o: ["Unified application development", "Optimized for any software", "Uses latest ML innovations", "Uses SAP Fiori Spaces", "Flexible workflows"], a: [0, 2, 4], note: "3 correct answers" },
+    { q: "Which of the following can be maintained in a maintenance notification?", o: ["Materials planning", "Capacity requirements", "Tasks", "Cause of damage", "Equipment"], a: [2, 3, 4], note: "3 correct answers" },
+    { q: "What is the purpose of using a Work Breakdown Structure (WBS)?", o: ["To evaluate aggregated data", "To schedule warehouse tasks", "To manage equipment", "To allocate budgets", "To define responsibilities"], a: [0, 3, 4], note: "3 correct answers" },
+    { q: "What elements are recorded during an overall completion confirmation of a maintenance order?", o: ["Time entry", "Measuring documents", "Availability check", "Materials", "Invoicing"], a: [0, 1, 3], note: "3 correct answers" },
+    { q: "What tasks are performed for external reporting purposes?", o: ["Manage accounts receivables", "Calculate production variances", "Create a profit and loss statement", "Create cost center plan/actual statements"], a: [2, 3] },
+    { q: "What business partner role connects the supplier with your company code's balance sheet?", o: ["FI Vendor", "Business Partner General", "FI Customer", "Supplier"], a: [0] },
+    { q: "What is the timeframe of SAP SuccessFactors release cycles?", o: ["Bi-annually", "Monthly", "Annually", "Quarterly"], a: [0] },
+    { q: "To what object can you settle an internal order?", o: ["Statistical key figure", "Equipment", "Profit center", "Fixed asset"], a: [2] },
+    { q: "When running MRP, what setting in the material master determines if a material will be procured or produced?", o: ["Procurement type", "Purchasing group", "MRP type", "Processing key"], a: [0] },
+    { q: "What transactions credit a production order?", o: ["Goods receipt", "Material withdrawal", "Confirmation", "Order settlement"], a: [0, 3], note: "2 correct answers" },
+    { q: "Which organizational units do you create for Financial Accounting (FI) in SAP S/4HANA Finance?", o: ["Operating concern", "Controlling area", "Segment", "Company code"], a: [1, 3], note: "2 correct answers" },
+    { q: "During the production order process, what steps can be executed via background processing?", o: ["Order release", "Order settlement", "WIP determination", "Order confirmation", "Order creation"], a: [0, 1, 2], note: "3 correct answers" },
+    { q: "Which controlling object is always a statistical object?", o: ["Internal order", "Profitability segment", "Cost center", "Profit center"], a: [1] },
+    { q: "When creating condition master records, what data properties does the condition type control?", o: ["Scales", "Validity period", "Currency", "Sales organization"], a: [0, 1], note: "2 correct answers" },
+    { q: "Which application shows the current levels of stock, requirements, and receipts for a given material?", o: ["MRP Live", "MRP List", "Stock overview", "Stock requirements list"], a: [3] },
+    { q: "Which master records are directly assigned to a company code?", o: ["Material", "Cost center", "Activity type", "Fixed asset"], a: [1, 3], note: "2 correct answers" },
+    { q: "When creating a warehouse number in the SAP enterprise structure, what elements must be assigned?", o: ["Shipping point", "Company code", "Plant", "Storage location"], a: [2, 3], note: "2 correct answers" },
+    { q: "In a warehouse, what represents the physical location where the goods are stored?", o: ["Pallet", "Storage location", "Storage section", "Storage bin"], a: [3] },
+    { q: "What objects are used to create a Purchasing Info Record?", o: ["Company code", "Purchasing organization", "Material master", "Vendor", "Purchasing group"], a: [1, 2, 3], note: "3 correct answers" },
+    { q: "Which objects can you settle?", o: ["WBS element", "Maintenance order", "Profitability segment", "Cost center"], a: [0, 1, 3], note: "3 correct answers" },
+    { q: "Which of the following is the hierarchical model of a project?", o: ["Task list", "Work breakdown structure", "Network", "Activity"], a: [2] },
+    { q: "Which processes can be automatically performed when you post an order confirmation for a production order?", o: ["Variance calculation", "Order settlement", "Goods issue", "Goods receipt", "Post actual costs"], a: [1, 2, 3], note: "3 correct answers" },
+    { q: "Company code assigned to group controlling area must share which characteristics?", o: ["Posting period variant", "Fiscal year variant", "Operating chart of accounts", "Group currency"], a: [1, 2], note: "2 correct answers" },
+    { q: "What are the suite qualities of the SAP Intelligent Enterprise?", o: ["One workflow inbox", "End-to-end process blueprints", "Embedded analytics per product", "Seamless user experience", "Code-based applications"], a: [1, 2, 3], note: "3 correct answers" },
+    { q: "Which business process activities create a Financial Accounting (FI) document?", o: ["Transfer stock between storage locations", "Post goods issue to a production order", "Execute a depreciation run", "Create a sales order", "Transfer stock to another company code"], a: [1, 2, 4], note: "3 correct answers" },
+    { q: "What demand elements are evaluated during a MRP run?", o: ["Sales orders", "Planned orders", "Scheduled lines", "Purchase requisitions"], a: [0] },
+    { q: "What happens when you post a goods issue in a delivery document for a sales order?", o: ["EWM outbound delivery order is created", "The billing due list is updated", "An invoice is created", "A material ledger document is created", "Inventory quantities are updated"], a: [0, 1, 4], note: "3 correct answers" },
+    { q: "What function commits funds assigned to the budget of a WBS element?", o: ["Availability control", "Cost center accounting", "Settlement processing", "Profitability analysis"], a: [0] },
+    { q: "Which controlling objects can be settled by a settlement rule in SAP S/4HANA?", o: ["Production order", "Maintenance order", "WBS element", "Sales order", "Profit center"], a: [0, 1, 2], note: "3 correct answers" },
+    { q: "When is backorder processing considered?", o: ["When goods issue is performed", "When order quantity is not fully confirmed", "When planning transportation", "When advanced ATP is unavailable"], a: [1] },
+    { q: "Which BOP strategy has first processing priority and is used to release confirmed stock?", o: ["Lose", "Gain", "Win", "Fill"], a: [2] },
+    { q: "Why would you enter your working hours using CATS?", o: ["To record overtime", "To request absence", "To confirm activities", "To maintain absence", "To plan time"], a: [0, 2, 4], note: "3 correct answers" },
+    { q: "Which objects can be assigned to a profit center?", o: ["Sales order item", "Purchase order item", "Sales organization", "Material"], a: [0, 3], note: "2 correct answers" },
+    { q: "What is the result of converting a planned order?", o: ["A planned independent requirement", "A purchase requisition", "A purchase order", "A production order"], a: [1, 3], note: "2 correct answers" },
+    { q: "What is a typical sequence of process steps in corrective maintenance?", o: ["Task list -> Notification -> Schedule -> Release -> Confirm", "Notification -> Plan -> Execute -> Complete -> Confirm", "Notification -> Plan -> Release -> Confirm -> Complete", "Task list -> Notification -> Schedule -> Confirm -> Complete"], a: [2] },
+    { q: "In the enterprise structure, what HR organizational element is assigned directly to a company code?", o: ["Personnel area", "Position", "Infotype", "Organizational unit"], a: [0] },
+    { q: "What does a posting key control?", o: ["Debit/credit posting", "Posting without tax allowed", "Number range of document", "Account type"], a: [0, 3], note: "2 correct answers" },
+    { q: "Which of the following are business partner categories in SAP S/4HANA?", o: ["Individual", "Group", "Person", "Corporation", "Organization"], a: [1, 2, 4], note: "3 correct answers" },
+    { q: "Which of the following are selection modes for running MRP?", o: ["MRP Live", "Predictive MRP", "Classical MRP", "Regenerative MRP", "Backorder Processing"], a: [0, 2, 3], note: "3 correct answers" },
+    { q: "Characteristics a new company code must share with the group controlling area?", o: ["Fiscal year variant", "Operating chart of accounts", "Currency", "Posting period variant"], a: [0, 1], note: "2 correct answers" },
+    { q: "What information do you maintain for a general ledger account on company code level?", o: ["Account group", "Account type", "Account number", "Account currency"], a: [3] },
+    { q: "What is one advantage of using stock transport orders instead of stock transfers?", o: ["Ownership transfer and carrier costs are delayed until GR", "One step movements only", "MRP generated POs can be converted to STOs", "GI and GR monitored via PO history"], a: [0] },
+    { q: "What technology elements supercharge the human experience with X and O data?", o: ["Machine learning predictions", "Internet of Things (IoT)", "Blockchain", "Conversational AI"], a: [0, 1], note: "2 correct answers" },
+    { q: "What occurs when a technician changes order status to technically completed?", o: ["Time entry posted", "Incoming invoices can be processed", "Open PRs marked for deletion", "Reserved materials released", "Settlement rule executed"], a: [1, 2, 3], note: "3 correct answers" },
+    { q: "What master data in the activity type is used to post an activity allocation?", o: ["Cost element", "Internal order", "WBS element", "Statistical key figure"], a: [0] },
+    { q: "To which order will you post the goods issue in a make-to-order process?", o: ["Outbound delivery order", "Production order", "Stock transport order", "Sales order"], a: [1] },
+    { q: "What data must be linked to a cost center to derive segment accounting?", o: ["Profit center", "Cost center category", "General ledger account", "Controlling area"], a: [0] },
+    { q: "Which SAP Fiori application types use SAP HANA capabilities directly?", o: ["Analytical", "Transactional", "SAP GUI for HTML", "Fact sheet"], a: [0, 3], note: "2 correct answers" },
+    { q: "What occurs when planning an internal project activity?", o: ["Costs are recorded", "Service is performed", "Purchase requisitions are generated", "Resources are committed"], a: [3] },
+    { q: "What document, when saved, creates a commitment for an internal order?", o: ["Maintenance order", "Production order", "Goods receipt", "Purchase order"], a: [3] },
+    { q: "What maintenance order elements are included in an operation?", o: ["Object list", "Settlement rule", "Work center", "Standard time", "Activity type"], a: [0, 2, 3], note: "3 correct answers" },
+    { q: "Which end-to-end business processes are included in Intelligent Enterprise?", o: ["Order to cash", "Request to service", "Source to pay", "Design to build", "Record to report"], a: [0, 2, 4], note: "3 correct answers" },
+    { q: "What master data is used to calculate the quantity structure in product cost planning?", o: ["Routing", "Work center", "Cost center", "Bill of material"], a: [0, 3], note: "2 correct answers" },
+    { q: "At which steps in order-to-cash are postings made to the G/L?", o: ["Creating a sales order", "Posting a goods issue", "Saving an invoice", "Creating an outbound delivery"], a: [1, 2], note: "2 correct answers" },
+    { q: "A goods issue is posted against a production order. What are the results?", o: ["Warehouse task created", "Material reservation reduced", "Internal labor costs posted", "Material ledger document created", "Actual costs updated in order"], a: [1, 3, 4], note: "3 correct answers" },
+    { q: "To which areas can CATS data be transferred directly?", o: ["Management Accounting (CO)", "Human Capital Management (HCM)", "Project System (PS)", "Financial Accounting (FI)", "Production Planning (PP)"], a: [0, 1, 2], note: "3 correct answers" },
+    { q: "In what step of the purchase-to-pay process is a purchase requisition generated?", o: ["Determination of requirements", "Source of supply determination", "Vendor selection", "Invoice verification"], a: [0] },
+    { q: "In a project, what is linked via relationships?", o: ["Work breakdown structure elements", "Networks", "Activities", "Project definitions"], a: [1] },
+    { q: "How do you view all records created for an employee?", o: ["Basic personal data", "Personnel action", "Organizational assignment", "Personnel file"], a: [3] },
+    { q: "How can you post external labour costs to a network activity?", o: ["By activity allocation", "By service entry sheet", "By settlement", "By confirmation"], a: [1] },
+    { q: "What types of procedures may be used to perform a cross-plant stock transfer?", o: ["Stock transport order without delivery", "Slotting and rearrangement", "Two-step procedure", "One-step procedure", "MRP"], a: [0, 2, 3], note: "3 correct answers" },
+    { q: "What activities can a manager complete using Manager Self-Service?", o: ["Control costs", "Enroll in benefits", "Enter time sheet", "Manage budget"], a: [1, 2] },
+    { q: "What planning tool prioritizes sales order forecasting and inventory buffers?", o: ["MRP simulation", "Demand-driven MRP (DDMRP)", "Constraint-based planning", "Backorder processing"], a: [1] },
+    { q: "When you post an accounting document, for which line item must you enter a transaction type?", o: ["Tax account", "Material account", "Customer account", "Asset account"], a: [3] },
+    { q: "How do you use the result of a released standard cost estimate?", o: ["Determine sales price", "Calculate price of activity type", "Determine base costs for overhead", "Calculate plan costs in production order", "Update standard price in material master"], a: [1, 3, 4], note: "3 correct answers" },
+    { q: "What must you do in a purchase order to purchase a material for a cost center?", o: ["Enter item category", "Enter account assignment category", "Change account to cost element", "Change material type"], a: [1] },
+    { q: "Where do you maintain primary and secondary cost elements?", o: ["Cost Element Accounting", "Profit Center Accounting", "General Ledger Accounting", "Cost Center Accounting"], a: [2] },
+    { q: "Which business processes post to the general ledger?", o: ["Posting activity allocation", "Posting activity price", "Goods issue from stock", "Purchase order creation", "Depreciation posting"], a: [0, 2, 4], note: "3 correct answers" },
+    { q: "Which document is created when you post a valuated goods receipt for consumable materials?", o: ["Delivery note", "Controlling document", "Vendor invoice document", "Purchase order"], a: [1] }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let selectedOptions = [];
+
+const qText = document.getElementById("question-text");
+const oContainer = document.getElementById("options-container");
+const qInfo = document.getElementById("question-info");
+const resDiv = document.getElementById("result");
+const nextBtn = document.getElementById("next-btn");
+const submitBtn = document.getElementById("submit-btn");
+const progressBar = document.getElementById("progress-bar");
+const counter = document.getElementById("counter");
+
+function loadQuestion() {
+    if (currentQuestion >= quizData.length) {
+        showFinalScore();
+        return;
+    }
+
+    const data = quizData[currentQuestion];
+    selectedOptions = [];
+    qText.innerText = data.q;
+    qInfo.innerText = data.note ? `Note: ${data.note}` : "";
+    oContainer.innerHTML = "";
+    resDiv.style.display = "none";
+    nextBtn.style.display = "none";
+    submitBtn.style.display = "block";
+    
+    data.o.forEach((opt, index) => {
+        const div = document.createElement("div");
+        div.className = "option";
+        div.innerText = opt;
+        div.onclick = () => selectOption(div, index);
+        oContainer.appendChild(div);
+    });
+
+    counter.innerText = `Question ${currentQuestion + 1} of ${quizData.length}`;
+    progressBar.style.width = `${((currentQuestion) / quizData.length) * 100}%`;
+}
+
+function selectOption(element, index) {
+    const data = quizData[currentQuestion];
+    const isMulti = data.a.length > 1;
+
+    if (!isMulti) {
+        Array.from(oContainer.children).forEach(child => child.classList.remove("selected"));
+        selectedOptions = [index];
+        element.classList.add("selected");
+    } else {
+        if (selectedOptions.includes(index)) {
+            selectedOptions = selectedOptions.filter(i => i !== index);
+            element.classList.remove("selected");
+        } else {
+            if (selectedOptions.length < data.a.length) {
+                selectedOptions.push(index);
+                element.classList.add("selected");
+            }
+        }
+    }
+}
+
+function checkAnswer() {
+    if (selectedOptions.length === 0) {
+        alert("Please select an answer!");
+        return;
+    }
+
+    const data = quizData[currentQuestion];
+    const correctIndices = data.a;
+    const options = oContainer.children;
+    
+    let isCorrect = selectedOptions.length === correctIndices.length && 
+                    selectedOptions.every(val => correctIndices.includes(val));
+
+    if (isCorrect) {
+        score++;
+        resDiv.innerText = "Correct!";
+        resDiv.style.color = "#28a745";
+    } else {
+        resDiv.innerText = "Incorrect.";
+        resDiv.style.color = "#dc3545";
+    }
+
+    // Highlight correct and wrong
+    Array.from(options).forEach((opt, idx) => {
+        if (correctIndices.includes(idx)) {
+            opt.classList.add("correct");
+        } else if (selectedOptions.includes(idx)) {
+            opt.classList.add("wrong");
+        }
+        opt.onclick = null; // Disable clicking
+    });
+
+    resDiv.style.display = "block";
+    submitBtn.style.display = "none";
+    nextBtn.style.display = "block";
+    currentQuestion++;
+}
+
+function showFinalScore() {
+    const percent = Math.round((score / quizData.length) * 100);
+    document.getElementById("quiz-content").innerHTML = `
+        <div class="score-page">
+            <h2>Quiz Completed!</h2>
+            <div class="score-circle">${percent}%</div>
+            <p>You got ${score} out of ${quizData.length} questions correct.</p>
+            <button id="submit-btn" onclick="location.reload()">Restart Quiz</button>
+        </div>
+    `;
+    progressBar.style.width = "100%";
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
